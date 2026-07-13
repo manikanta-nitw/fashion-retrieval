@@ -40,7 +40,7 @@ ENVIRONMENTS = [
 STYLES = ["formal", "casual", "sporty", "elegant"]
 
 # Scores above this are treated as "attribute present".
-PAIR_THRESHOLD = 0.20
+PAIR_THRESHOLD = 0.22
 SCENE_THRESHOLD = 0.18
 
 

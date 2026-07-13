@@ -29,7 +29,8 @@ def attribute_match(parsed: ParsedQuery, attributes_json: str | None) -> float:
     attrs = json.loads(attributes_json)
 
     image_pairs = {
-        (g["color"], g["type"]) for g in attrs.get("garments", [])
+        (g["color"], g["type"]): g.get("score", 1.0)
+        for g in attrs.get("garments", [])
     }
     image_garments = {g["type"] for g in attrs.get("garments", [])}
 
@@ -39,7 +40,11 @@ def attribute_match(parsed: ParsedQuery, attributes_json: str | None) -> float:
     for color, garment in parsed.garment_colors:
         possible += W_PAIR
         if (color, garment) in image_pairs:
-            achieved += W_PAIR
+            # Scale credit by detection confidence: a marginal detection
+            # (~0.20) earns partial credit, a confident one (0.28+) earns
+            # full credit. Suppresses zero-shot false positives.
+            conf = min(1.0, max(0.0, (image_pairs[(color, garment)] - 0.18) / 0.10))
+            achieved += W_PAIR * conf
         elif garment in image_garments:
             achieved += W_GARMENT
 
