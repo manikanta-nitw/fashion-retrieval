@@ -1,4 +1,6 @@
+# Fashion Image Retrieval System
 
+Text-to-image search for fashion photos. Given a natural language query like
 *"a man wearing a red tie and white shirt in an office"*, the system returns
 the most relevant images from an indexed dataset.
 
@@ -10,7 +12,6 @@ objects (garments). This system does.
 
 ## Architecture
 
-Hybrid retrieval in two stages:
 ```
                         OFFLINE (indexing)
   images ──> FashionCLIP image encoder ──> FAISS index (cosine / IP)
@@ -38,15 +39,6 @@ equals cosine similarity. Queries are embedded with the same model.
 
 ### Stage 2 — Zero-shot attribute extraction
 
-1. **Vector search** — every image is embedded with
-   [FashionCLIP](https://huggingface.co/patrickjohncyh/fashion-clip)
-   (a CLIP model fine-tuned on fashion data) and stored in a FAISS index.
-   Queries are embedded with the same model and matched by cosine similarity.
-2. **Attribute re-ranking** *(coming in v2)* — a VLM extracts structured
-   attributes per image (`garment type + color` pairs, environment, style).
-   The top-50 vector candidates are re-scored by attribute match to fix
-   compositional queries that vanilla CLIP gets wrong
-   (e.g. "red tie + white shirt" vs "white tie + red shirt").
 At index time, each image is scored against a bank of 251 **short, simple
 prompts** ("a photo of a red tie", "a photo taken in a park", ...) using the
 same FashionCLIP model. CLIP is reliable on short prompts — compositionality
@@ -78,33 +70,50 @@ style matches. This is what separates "red tie + white shirt" from
 
 ## Results
 
-Evaluated on the official assignment queries, baseline vs hybrid
-(`python -m notebooks.evaluate`, grids saved to `artifacts/eval/`):
+Evaluated on the five official assignment queries, baseline vs hybrid
+(`python -m notebooks.evaluate`). Side-by-side comparison grids
+(baseline top row, hybrid bottom row) are saved to `artifacts/eval/`
+and committed in [`results/`](results/):
 
-- **"a man wearing a red tie and white shirt"** — the only true
-  red-tie + white-shirt image in the corpus was ranked **#5 by baseline
-  CLIP** (it preferred a red *t-shirt* — classic attribute-binding failure).
-  The hybrid re-ranker promoted it to **#1** with a perfect attribute score.
-- Compositional and multi-attribute queries consistently improve;
-  simple single-attribute queries ("a woman wearing a yellow dress")
-  are unchanged — the re-ranker preserves CLIP's ranking when
-  composition doesn't matter, and only intervenes when it does.
+| # | Category | Query |
+|---|----------|-------|
+| 1 | Attribute Specific | "A person in a bright yellow raincoat." |
+| 2 | Contextual/Place | "Professional business attire inside a modern office." |
+| 3 | Complex Semantic | "Someone wearing a blue shirt sitting on a park bench." |
+| 4 | Style Inference | "Casual weekend outfit for a city walk." |
+| 5 | Compositional | "A red tie and a white shirt in a formal setting." |
+
+Key finding (compositional query): during development, the true
+red-tie + white-shirt image was ranked **#5 by baseline CLIP** — it
+preferred a red *t-shirt*, the classic attribute-binding failure. The
+hybrid re-ranker promoted it to **#1** with a perfect attribute score.
+Compositional and multi-attribute queries consistently improve, while
+simple single-attribute queries are unchanged — the re-ranker preserves
+CLIP's ranking when composition doesn't matter and only intervenes when
+it does.
+
+![Baseline vs hybrid — compositional query](results/query_5.png)
 
 ## Dataset
 
 ~800 images streamed from
 [Fashionpedia](https://huggingface.co/datasets/detection-datasets/fashionpedia)
 (`python -m indexer.download_dataset --limit 800`), supplemented with
-scene-rich photos (offices, parks, streets) from Pexels for environment
-coverage, since Fashionpedia is garment-focused.
+scene-rich photos from Pexels for environment and query coverage
+(offices, parks, city streets, yellow raincoats, red tie + white shirt
+combinations), since Fashionpedia is garment-focused and contains few
+full-scene photos.
 
 ## Setup
 
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
 
 ## Usage
 
-1. Put dataset images in `data/images/` (subfolders are fine).
-2. Build the index (one-time, offline):
 ```bash
 # 1. Download the dataset (or place your own images in data/images/)
 python -m indexer.download_dataset --limit 800
@@ -115,19 +124,12 @@ python -m indexer.build_index
 # 3. Extract structured attributes (offline, one-time)
 python -m indexer.extract_attributes
 
-   ```bash
-   python -m indexer.build_index
-   ```
 # 4. Search (hybrid mode is the default)
 python -m retriever.search "a man wearing a red tie and white shirt"
 
-3. Search:
 # Compare against the CLIP-only baseline
 python -m retriever.search "a man wearing a red tie and white shirt" --mode baseline
 
-   ```bash
-   python -m retriever.search "woman in a yellow dress walking in a park"
-   ```
 # Run the full baseline-vs-hybrid evaluation (saves comparison grids)
 python -m notebooks.evaluate
 ```
@@ -137,16 +139,9 @@ python -m notebooks.evaluate
 ```
 fashion-retrieval/
 ├── config.py                    # all paths, models, hyperparameters
-├── indexer/
 ├── indexer/                     # Part A: offline indexing
 │   ├── download_dataset.py      # streams Fashionpedia from HF Hub
 │   ├── extract_features.py      # FashionCLIP image/text embeddings
-│   ├── extract_attributes.py    # (v2) VLM structured attribute extraction
-│   └── build_index.py           # builds FAISS index + metadata
-├── retriever/
-│   ├── query_parser.py          # (v2) query -> structured attributes
-│   ├── search.py                # vector search CLI
-│   └── rerank.py                # (v2) attribute-aware re-ranking
 │   ├── build_index.py           # builds FAISS index + metadata
 │   └── extract_attributes.py    # zero-shot structured attribute extraction
 ├── retriever/                   # Part B: online retrieval
@@ -156,11 +151,9 @@ fashion-retrieval/
 ├── notebooks/
 │   └── evaluate.py              # baseline-vs-hybrid eval, saves image grids
 ├── data/images/                 # dataset (gitignored)
-└── artifacts/                   # index + metadata (gitignored)
 └── artifacts/                   # index + metadata + eval grids (gitignored)
 ```
 
-## Scalability notes
 ## Design decisions
 
 - **Why not a heavy VLM for attributes?** A captioning/VLM pass (BLIP-2,
@@ -177,11 +170,6 @@ fashion-retrieval/
 
 ## Future work
 
-- The current `IndexFlatIP` is exact search — ideal for ≤100k images.
-  At millions of images, swap to `IndexIVFPQ` or HNSW with no changes
-  to the rest of the pipeline.
-- Indexing is fully offline and shardable; query-time cost is one text
-  embedding + one ANN lookup.
 - **Locations / weather-aware retrieval** — attach geo-tags and weather
   metadata to images and apply them as pre-search filters or re-ranking
   signals, same pattern as the attribute re-ranker.
