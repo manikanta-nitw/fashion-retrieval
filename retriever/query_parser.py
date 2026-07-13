@@ -11,9 +11,9 @@ from dataclasses import dataclass, field
 
 # Keep these vocabularies in sync with indexer/extract_attributes.py
 GARMENTS = [
-    "t-shirt", "shirt", "tie", "dress", "suit", "blazer", "jacket",
-    "coat", "jeans", "trousers", "skirt", "shorts", "sweater", "hoodie",
-    "hat", "scarf", "boots", "sneakers", "heels", "handbag",
+    "t-shirt", "raincoat", "shirt", "tie", "dress", "suit", "blazer",
+    "jacket", "coat", "jeans", "trousers", "skirt", "shorts", "sweater",
+    "hoodie", "hat", "scarf", "boots", "sneakers", "heels", "handbag",
 ]
 
 COLORS = [

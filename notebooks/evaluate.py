@@ -17,13 +17,13 @@ from PIL import Image
 import config
 from retriever.search import search
 
-# Official evaluation queries from the assignment (edit if yours differ).
+# Official evaluation queries from the assignment PDF.
 QUERIES = [
-    "a man wearing a red tie and white shirt",
-    "a woman in a floral dress in a park",
-    "a person in a black jacket on a city street",
-    "a man in a formal suit in an office",
-    "a woman wearing a yellow dress",
+    "A person in a bright yellow raincoat.",           # Attribute Specific
+    "Professional business attire inside a modern office.",  # Contextual/Place
+    "Someone wearing a blue shirt sitting on a park bench.",  # Complex Semantic
+    "Casual weekend outfit for a city walk.",          # Style Inference
+    "A red tie and a white shirt in a formal setting.",  # Compositional
 ]
 
 K = 5

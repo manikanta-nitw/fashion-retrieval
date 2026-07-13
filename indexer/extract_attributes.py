@@ -24,8 +24,8 @@ from indexer.extract_features import embed_text
 
 GARMENTS = [
     "shirt", "t-shirt", "tie", "dress", "suit", "blazer", "jacket",
-    "coat", "jeans", "trousers", "skirt", "shorts", "sweater", "hoodie",
-    "hat", "scarf", "boots", "sneakers", "heels", "handbag",
+    "coat", "raincoat", "jeans", "trousers", "skirt", "shorts", "sweater",
+    "hoodie", "hat", "scarf", "boots", "sneakers", "heels", "handbag",
 ]
 
 COLORS = [
