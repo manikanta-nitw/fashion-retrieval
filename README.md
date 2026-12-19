@@ -1,16 +1,14 @@
-![Fashion retrieval · FashionCLIP · FAISS · Reranking](./docs/portfolio-cover.svg)
+# A red tie and a white shirt
 
-# Fashion image retrieval with FashionCLIP and FAISS
+**Image retrieval with FashionCLIP and FAISS** · [Results](#results) · [Setup](#setup) · [Usage](#usage)
 
-**A red tie and a white shirt, or the reverse?**
+![Query five. Baseline image ranking above the attribute-aware ranking](./results/query_5.png)
 
-Both searches contain the same words. The first stage selects 50 images, then the reranker checks which colour belongs to each garment.
+**Read the two rows.** The upper row is the baseline and the lower row is the hybrid search. In the recorded development example, the matching image moved from fifth to first. That change describes this query alone.
 
-[Manikanta Mommileti](https://github.com/manikanta-nitw)  ·  [Project directory](https://github.com/manikanta-nitw#project-directory)
+## Why colour alone is insufficient
 
----
-
-Built for the Glance ML internship assignment.
+A red shirt contains red pixels too. The search first retrieves 50 candidates, then scores the colour attached to each garment. Swapping the shirt and tie colours gives the reranker a different target even though the vocabulary is identical.
 
 ## Architecture
 
@@ -84,17 +82,6 @@ and committed in [`results/`](results/):
 | 3 | Complex Semantic | "Someone wearing a blue shirt sitting on a park bench." |
 | 4 | Style Inference | "Casual weekend outfit for a city walk." |
 | 5 | Compositional | "A red tie and a white shirt in a formal setting." |
-
-Key finding (compositional query): during development, the true
-red-tie + white-shirt image was ranked **#5 by baseline CLIP** — it
-preferred a red *t-shirt*, the classic attribute-binding failure. The
-hybrid re-ranker promoted it to **#1** with a perfect attribute score.
-Compositional and multi-attribute queries consistently improve, while
-simple single-attribute queries are unchanged — the re-ranker preserves
-CLIP's ranking when composition doesn't matter and only intervenes when
-it does.
-
-![Baseline vs hybrid — compositional query](results/query_5.png)
 
 ## Dataset
 
@@ -182,3 +169,7 @@ fashion-retrieval/
   images. At millions of images, swap to `IndexIVFPQ` or HNSW with no
   changes to the rest of the pipeline. Indexing is fully offline and
   shardable; query-time cost is one text embedding + one ANN lookup.
+
+---
+
+[Manikanta Mommileti](https://github.com/manikanta-nitw) · [Project directory](https://github.com/manikanta-nitw#project-directory)
