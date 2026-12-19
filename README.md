@@ -1,14 +1,16 @@
-# Fashion Image Retrieval System
+![Fashion retrieval · FashionCLIP · FAISS · Reranking](./docs/portfolio-cover.svg)
 
-Text-to-image search for fashion photos. Given a natural language query like
-*"a man wearing a red tie and white shirt in an office"*, the system returns
-the most relevant images from an indexed dataset.
+# Fashion image retrieval with FashionCLIP and FAISS
 
-Built for the Glance ML Internship assignment. The key contribution is a
-**hybrid retrieval pipeline** that fixes vanilla CLIP's compositionality
-failure: CLIP scores "red tie + white shirt" and "white tie + red shirt"
-almost identically because it does not bind attributes (colors) to the right
-objects (garments). This system does.
+**A red tie and a white shirt, or the reverse?**
+
+Both searches contain the same words. The first stage selects 50 images, then the reranker checks which colour belongs to each garment.
+
+[Manikanta Mommileti](https://github.com/manikanta-nitw)  ·  [Project directory](https://github.com/manikanta-nitw#project-directory)
+
+---
+
+Built for the Glance ML internship assignment.
 
 ## Architecture
 
